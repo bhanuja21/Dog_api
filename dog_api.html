@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dog Gallery</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#eef2f7;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    color:#2c3e50;
+    margin-bottom:20px;
+}
+
+.controls{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+}
+
+select{
+    padding:10px;
+    width:180px;
+    border:1px solid #ccc;
+    border-radius:5px;
+    font-size:16px;
+}
+
+button{
+    padding:10px 20px;
+    background:#3498db;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#2980b9;
+}
+
+#loader{
+    display:none;
+    text-align:center;
+    color:#3498db;
+    font-size:18px;
+    margin-bottom:15px;
+}
+
+#error{
+    text-align:center;
+    color:red;
+    margin-bottom:15px;
+}
+
+#gallery{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:white;
+    border:1px solid #ddd;
+    border-radius:8px;
+    padding:10px;
+    text-align:center;
+    box-shadow:0 2px 6px rgba(0,0,0,0.2);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.card img{
+    width:100%;
+    height:220px;
+    object-fit:cover;
+    border-radius:5px;
+}
+
+.card h3{
+    margin:10px 0;
+    color:#2c3e50;
+}
+
+.card p{
+    color:#555;
+    margin:5px 0;
+}
+</style>
+</head>
+
+<body>
+<h1> DOG GALLERY</h1>
+<div class="controls">
+<select id="breed">
+<option value="">Random Dogs</option>
+</select>
+<button id="loadBtn">Load Images</button>
+</div>
+<div id="loader">Loading...</div>
+<div id="error"></div>
+<div id="gallery"></div>
+
+<script>
+
+const gallery=document.getElementById("gallery");
+const breed=document.getElementById("breed");
+const loadBtn=document.getElementById("loadBtn");
+const loader=document.getElementById("loader");
+const error=document.getElementById("error");
+
+async function loadBreeds(){
+    try{
+        let response=await fetch("https://dog.ceo/api/breeds/list/all");
+        let data=await response.json();
+        let breeds=Object.keys(data.message);
+        breeds.forEach(function(item){
+            let option=document.createElement("option");
+            option.value=item;
+            option.textContent=item;
+            breed.appendChild(option);
+        });
+    }
+    catch{
+        error.textContent="Could not load breeds.";
+    }
+}
+async function loadImages(){
+    gallery.innerHTML="";
+    error.textContent="";
+    loader.style.display="block";
+
+    try{
+        let url="";
+        if(breed.value==""){
+            url="https://dog.ceo/api/breeds/image/random/8";
+        }
+        else{
+            url="https://dog.ceo/api/breed/"+breed.value+"/images/random/8";
+        }
+        let response=await fetch(url);
+        let data=await response.json();
+        data.message.forEach(function(image){
+
+            let breedName=image.split("/")[4];
+
+            let card=document.createElement("div");
+            card.className="card";
+
+            let img=document.createElement("img");
+            img.src=image;
+
+            let name=document.createElement("h3");
+            name.textContent=breedName.toUpperCase();
+
+            let p1=document.createElement("p");
+            p1.textContent="Breed : "+breedName;
+
+            let p2=document.createElement("p");
+            p2.textContent="Category : Dog";
+
+            let p3=document.createElement("p");
+            p3.textContent="Status : Available";
+
+            card.appendChild(img);
+            card.appendChild(name);
+            card.appendChild(p1);
+            card.appendChild(p2);
+            card.appendChild(p3);
+
+            gallery.appendChild(card);
+
+        });
+
+    }
+    catch{
+        error.textContent="Failed to fetch images.";
+    }
+    finally{
+        loader.style.display="none";
+    }
+}
+loadBtn.addEventListener("click",loadImages);
+breed.addEventListener("change",loadImages);
+loadBreeds();
+loadImages();
+</script>
+
+</body>
+</html>
